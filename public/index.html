@@ -1,200 +1,146 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <meta name="theme-color" content="#111111">
-  <title>PH-Africa</title>
-  <meta name="description" content="Explore videos and live streams.">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c0d10">
+  <meta name="description" content="Discover live streams on Bakulu.">
+  <title>Bakulu | Live Cams</title>
   <link rel="stylesheet" href="style.css">
-  <script src="script.js" defer></script>
 </head>
+
 <body>
+
+  <!-- HEADER -->
   <header class="site-header">
-  <!-- Hamburger menu -->
-  <button
-    class="menu-toggle"
-    id="menuToggle"
-    type="button"
-    aria-label="Open menu"
-    aria-expanded="false"
-  >
-    <span></span>
-    <span></span>
-    <span></span>
-  </button>
+    <button class="menu-toggle" id="menuToggle"
+      type="button" aria-label="Open menu" aria-expanded="false">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
 
-    <nav class="main-nav" aria-label="Main navigation">
-  <a href="#videos" class="nav-link active" data-page="videos">
-    Videos
-  </a>
+    <a href="/" class="brand">BAKULU</a>
 
-  <a href="#live" class="live-nav" data-page="live"
-     aria-label="Open live streams">
-    <span class="live-avatar-ring">
-      <img id="liveNavImage" alt="Live preview" hidden>
-      <span id="liveNavFallback">LIVE</span>
-    </span>
-  </a>
-</nav>
+    <div class="header-live">
+      <span class="header-live-label">LIVE</span>
+      <span class="live-avatar-ring">
+        <img id="liveNavImage" src="" alt="" hidden>
+        <span id="liveNavFallback">LIVE</span>
+      </span>
+    </div>
   </header>
 
-  <!-- Dark overlay -->
-<div class="menu-overlay" id="menuOverlay"></div>
+  <!-- SIDE MENU -->
+  <div class="menu-overlay" id="menuOverlay"></div>
 
-<!-- Side menu -->
-<aside class="side-menu" id="sideMenu" aria-hidden="true">
-  <div class="side-menu-header">
-    <span>Menu</span>
-    <button id="menuClose" type="button" aria-label="Close menu">
-      &times;
+  <aside class="side-menu" id="sideMenu" aria-hidden="true">
+    <div class="side-menu-header">
+      <span>Bakulu</span>
+      <button id="menuClose" type="button" aria-label="Close menu">&times;</button>
+    </div>
+
+    <a href="#live" class="side-menu-link" id="liveMenuLink">
+      Live Cams
+    </a>
+
+    <div class="side-menu-divider"></div>
+
+    <a href="#" class="side-menu-link" id="contactLink">
+      Contact Us
+    </a>
+
+    <button class="side-menu-link join-toggle" id="joinToggle"
+      type="button" aria-expanded="false">
+      <span>Join Us</span>
+      <span class="join-arrow">⌄</span>
     </button>
-  </div>
 
-  <a class="side-menu-link" id="contactLink" href="#">
-    Contact Us
-  </a>
+    <div class="country-list" id="countryList" hidden>
+      <a href="#" class="country-link" data-country="zambia">🇿🇲 Zambia</a>
+      <a href="#" class="country-link" data-country="malawi">🇲🇼 Malawi</a>
+      <a href="#" class="country-link" data-country="kenya">🇰🇪 Kenya</a>
+      <a href="#" class="country-link" data-country="south-africa">🇿🇦 South Africa</a>
+    </div>
+  </aside>
 
-  <div class="side-menu-divider"></div>
-
-  <button
-    class="side-menu-link join-toggle"
-    id="joinToggle"
-    type="button"
-    aria-expanded="false"
-  >
-    <span>Join Us</span>
-    <span class="join-arrow">⌄</span>
-  </button>
-
-  <div class="country-list" id="countryList" hidden>
-    <a href="#" class="country-link" data-country="zambia">
-      <span>🇿🇲</span> Zambia
-    </a>
-    <a href="#" class="country-link" data-country="malawi">
-      <span>🇲🇼</span> Malawi
-    </a>
-    <a href="#" class="country-link" data-country="kenya">
-      <span>🇰🇪</span> Kenya
-    </a>
-    <a href="#" class="country-link" data-country="south-africa">
-      <span>🇿🇦</span> South Africa
-    </a>
-  </div>
-
-</aside>
-
+  <!-- MAIN CONTENT -->
   <main>
     <section class="intro">
-    
-<!-- Video category and sorting bar -->
-<div class="video-categories" id="videoCategories">
-  <button class="category-button active" data-order="latest" type="button">
-    Latest
-  </button>
-  <button class="category-button" data-order="most-popular" type="button">
-    Popular
-  </button>
-  <button class="category-button" data-order="top-rated" type="button">
-    Top Rated
-  </button>
-  <button class="category-button" data-order="top-weekly" type="button">
-    This Week
-  </button>
-  <button class="category-button" data-order="top-monthly" type="button">
-    This Month
-  </button>
-</div>
-      <label class="search-wrap">
-        <span class="sr-only">Search</span>
-        <span aria-hidden="true">⌕</span>
-        <input id="siteSearch" type="search" placeholder="Search videos and live streams…" autocomplete="off">
-        <button id="clearSearch" type="button" class="clear-search" aria-label="Clear search" hidden>×</button>
-      </label>
+      <p class="eyebrow">BAKULU LIVE</p>
+      <h1>Live Cams</h1>
+      <p class="intro-copy">
+        Discover who's live right now.
+      </p>
     </section>
 
-    <section id="videos" class="content-section page-section">
-  <div class="section-heading">
-    <div>
-      <p class="eyebrow">WATCH AT YOUR PACE</p>
-      <h2>Videos</h2>
-    </div>
-  </div>
+    <section class="content-section" id="live">
+      <div class="section-heading">
+        <div>
+          <h2><span class="live-dot"></span> Live Now</h2>
+          <p class="section-subtitle">Explore available live profiles</p>
+        </div>
 
-  <p id="videoStatus" class="status-message" role="status">
-    Loading videos…
-  </p>
+        <button class="text-button" id="refreshLive" type="button">
+          ↻ Refresh
+        </button>
+      </div>
 
-  <div id="videoContainer" class="video-grid"></div>
+      <p class="status-message" id="liveStatus" aria-live="polite">
+        Loading live streams…
+      </p>
 
-  <div id="videoPagination" class="video-pagination"></div>
-</section>
+      <div class="live-list" id="liveContainer"></div>
+    </section>
+  </main>
 
-<section id="live" class="content-section page-section hidden">
-  <div class="section-heading">
-    <div>
-      <p class="eyebrow">HAPPENING NOW</p>
-      <h2><span class="live-dot"></span> Live streams</h2>
-    </div>
-
-    <button id="refreshLive" class="text-button" type="button">
-      Refresh ↻
+  <!-- PRIVATE CALL BUTTON -->
+  <div class="call-bar">
+    <button class="private-call-button" id="privateCallButton" type="button">
+      <span class="call-icon">☎</span>
+      Private Video Call
     </button>
   </div>
 
-  <p id="liveStatus" class="status-message" role="status">
-    Loading live streams…
-  </p>
+  <!-- PLAYER MODAL -->
+  <div class="modal hidden" id="playerModal" role="dialog"
+    aria-modal="true" aria-labelledby="playerTitle">
 
-  <div id="liveContainer" class="live-grid"></div>
-</section>
-  </main>
-
-  
-<footer class="site-footer">
-  © 2004 PH-Africa. All rights reserved.
-</footer>
-
-
-    <div id="playerModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Video player">
     <div class="modal-panel">
       <div class="modal-topbar">
-        <p id="playerTitle">Now playing</p>
-        <button id="closePlayer" class="close-button" type="button" aria-label="Close player">×</button>
+        <p id="playerTitle">Live Stream</p>
+        <button class="close-button" id="closePlayer"
+          type="button" aria-label="Close player">&times;</button>
       </div>
 
       <div class="player-frame-wrap">
         <iframe
           id="playerFrame"
-          title="Video player"
           src="about:blank"
-          allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
+          title="Live stream player"
+          allow="autoplay; fullscreen; picture-in-picture"
           allowfullscreen
           referrerpolicy="strict-origin-when-cross-origin">
         </iframe>
       </div>
-      
-<!-- Clickable advertisement below the video player -->
-<div class="popup-ad">
-  <a
-    href="https://1xbet.com.zm/en"
-    target="_blank"
-    rel="noopener noreferrer sponsored"
-    aria-label="Visit Ifyabakulu Telegram group"
-  >
-    <img
-      src="images/ads1.jpg"
-      alt="Join the Ifyabakulu Telegram group"
-      loading="lazy"
-    >
-  </a>
-  <p>Advertisement</p>
-</div>
 
+      <div class="player-details">
+        <p class="player-help" id="playerHelp">
+          Live stream information.
+        </p>
+        <a class="provider-link" id="openProvider"
+          href="#" target="_blank" rel="noopener noreferrer" hidden>
+          Open profile
+        </a>
+      </div>
+    </div>
+  </div>
 
-    <div class="player-details">
-  <p id="playerHelp" class="player-help">If playback is unavailable, the provider may not allow embedded playback.</p>
-  <a id="openProvider" class="provider-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Open on provider ↗</a>
-</div>
+  <footer class="site-footer">
+    BAKULU <span>© 2026</span>
+  </footer>
+
+  <script src="script.js" defer></script>
 </body>
 </html>
