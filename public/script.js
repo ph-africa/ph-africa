@@ -116,6 +116,11 @@ function normaliseCam(item) {
 function openPlayer(cam) {
   const modal = $("playerModal");
   const frame = $("playerFrame");
+  // Restrict navigation from the embedded player.
+frame.setAttribute(
+  "sandbox",
+  "allow-scripts allow-same-origin allow-forms"
+);
   const providerLink = $("openProvider");
 
   $("playerTitle").textContent = `${cam.username} — Live`;
@@ -399,6 +404,18 @@ $("playerModal").addEventListener("click", event => {
 });
 
 $("refreshLive").addEventListener("click", loadLiveCams);
+// Prevent pinch-to-zoom gestures on supported mobile browsers.
+document.addEventListener("gesturestart", event => {
+  event.preventDefault();
+}, { passive: false });
+
+document.addEventListener("gesturechange", event => {
+  event.preventDefault();
+}, { passive: false });
+
+document.addEventListener("gestureend", event => {
+  event.preventDefault();
+}, { passive: false });
 
 /* START */
 
