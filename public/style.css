@@ -704,3 +704,68 @@ a:focus-visible {
     flex: 1;
   }
 }
+
+/* REMOVE BRANDING */
+.brand,
+.intro,
+.site-footer {
+  display: none !important;
+}
+
+/* LARGER LIVE PROFILES ON MOBILE */
+@media (max-width: 600px) {
+  .content-section {
+    width: 100%;
+    padding: 8px 10px 25px;
+  }
+
+  .section-heading {
+    padding: 0 5px;
+  }
+
+  .live-list {
+    gap: 14px;
+  }
+
+  .live-profile {
+    min-height: 145px;
+    padding: 12px;
+    gap: 17px;
+    border-radius: 15px;
+  }
+
+  .profile-image-wrap {
+    flex: 0 0 116px;
+    width: 116px;
+    height: 116px;
+  }
+
+  .profile-name {
+    font-size: 17px;
+  }
+
+  .profile-status {
+    font-size: 13px;
+  }
+
+  .profile-viewers {
+    font-size: 12px;
+  }
+
+  .profile-open {
+    font-size: 25px;
+  }
+}
+
+/* EXTRA LARGE PREVIEWS ON SMALL PHONES */
+@media (max-width: 380px) {
+  .profile-image-wrap {
+    flex-basis: 105px;
+    width: 105px;
+    height: 105px;
+  }
+
+  .live-profile {
+    min-height: 132px;
+  }
+}
