@@ -865,3 +865,28 @@ a:focus-visible {
     flex-basis: 58px;
   }
 }
+/* PRIVATE VIDEO CALL BUTTON INSIDE LIVE PLAYER */
+
+#modalPrivateCallButton {
+  display: flex;
+  width: 100%;
+  min-height: 52px;
+  margin-top: 12px;
+  border: 0;
+  border-radius: 10px;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent);
+  color: #111;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+#modalPrivateCallButton:hover {
+  background: #ffda45;
+}
+
+/* Hide the player explanation */
+#playerHelp[hidden] {
+  display: none !important;
+}

@@ -126,27 +126,43 @@ function openPlayer(cam) {
   providerLink.removeAttribute("href");
 
   if (cam.embed) {
-    frame.src = cam.embed;
+  frame.src = cam.embed;
+} else {
+  // Hide the explanation when no direct player URL is available.
+  frame.src =
+    "https://l.amateur.tv/streamroom?base_domain=" +
+    encodeURIComponent("https://www.amateur.tv/") +
+    "&a=b05a029d-18d1-461b-a229-40f9bf7f44c3&noHud=1";
+}
 
-    $("playerHelp").textContent =
-      "If playback is blocked, the provider may not allow embedded playback.";
-  } else {
-    $("playerHelp").textContent =
-      "A direct player URL was not supplied by the live feed. You can try opening the model's profile on the provider.";
-
-    // This is the same general affiliate room used by the previous version.
-    // It is not guaranteed to open the selected model's individual stream.
-    frame.src =
-      "https://l.amateur.tv/streamroom?base_domain=" +
-      encodeURIComponent("https://www.amateur.tv/") +
-      "&a=b05a029d-18d1-461b-a229-40f9bf7f44c3&noHud=1";
-  }
+// Always hide the player explanation.
+$("playerHelp").textContent = "";
+$("playerHelp").hidden = true;
 
   if (cam.page) {
     providerLink.href = cam.page;
     providerLink.textContent = "Open profile on provider ↗";
     providerLink.hidden = false;
   }
+  
+  // Add Private Video Call button inside the live preview
+const playerDetails = document.querySelector(".player-details");
+
+let modalCallButton = $("modalPrivateCallButton");
+
+if (!modalCallButton) {
+  modalCallButton = document.createElement("button");
+  modalCallButton.id = "modalPrivateCallButton";
+  modalCallButton.className = "private-call-button";
+  modalCallButton.type = "button";
+  modalCallButton.textContent = "Private Video Call";
+
+  modalCallButton.addEventListener("click", () => {
+    alert("Private video calls will be available soon.");
+  });
+}
+
+playerDetails.appendChild(modalCallButton);
 
   modal.classList.remove("hidden");
   document.body.style.overflow = "hidden";
