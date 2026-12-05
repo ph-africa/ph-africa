@@ -139,11 +139,8 @@ function openPlayer(cam) {
 $("playerHelp").textContent = "";
 $("playerHelp").hidden = true;
 
-  if (cam.page) {
-    providerLink.href = cam.page;
-    providerLink.textContent = "Open profile on provider ↗";
-    providerLink.hidden = false;
-  }
+providerLink.hidden = true;
+providerLink.removeAttribute("href");
   
   // Add Private Video Call button inside the live preview
 const playerDetails = document.querySelector(".player-details");
