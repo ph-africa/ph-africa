@@ -27,3 +27,6 @@ Expected result:
 If either endpoint returns an error, HTML, or an empty array, the provider may be blocking the request or returning a different response structure. Copy the result/error for diagnosis.
 
 Do not upload secrets into the front-end. This project has no payment integrations.
+git add .
+git commit -m "Update Bakulu yellow theme and minimal"
+git push origin main
