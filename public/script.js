@@ -61,6 +61,403 @@ function setStatus(message) {
   $("liveStatus").textContent = message;
 }
 
+/* PRIVATE VIDEO CALL PAYMENT */
+
+let privateCallReference = "";
+let privateCallAttempt = 0;
+
+function createPrivateCallModal() {
+  if ($("privateCallPaymentModal")) return;
+
+  const styles = document.createElement("style");
+
+  styles.textContent = `
+    #privateCallPaymentModal {
+      position: fixed;
+      inset: 0;
+      z-index: 20000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(0,0,0,.78);
+    }
+
+    #privateCallPaymentModal.open {
+      display: flex;
+    }
+
+    .private-payment-panel {
+      width: 100%;
+      max-width: 420px;
+      padding: 24px;
+      border-radius: 16px;
+      background: #15171c;
+      color: #fff;
+      border: 1px solid #30333b;
+      box-shadow: 0 20px 60px rgba(0,0,0,.5);
+    }
+
+    .private-payment-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .private-payment-top h2 {
+      font-size: 20px;
+      margin: 0;
+    }
+
+    #privatePaymentClose {
+      border: 0;
+      background: transparent;
+      color: #fff;
+      font-size: 27px;
+      cursor: pointer;
+    }
+
+    .private-payment-price {
+      font-size: 30px;
+      font-weight: 700;
+      margin: 12px 0 5px;
+    }
+
+    .private-payment-description {
+      color: #aeb2bb;
+      font-size: 14px;
+      margin-bottom: 22px;
+    }
+
+    .private-payment-field {
+      display: block;
+      margin: 15px 0;
+    }
+
+    .private-payment-field span {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 7px;
+      color: #d8dae0;
+    }
+
+    .private-payment-field input,
+    .private-payment-field select {
+      width: 100%;
+      box-sizing: border-box;
+      min-height: 48px;
+      border-radius: 8px;
+      border: 1px solid #3b3e47;
+      background: #0c0d10;
+      color: #fff;
+      padding: 0 12px;
+      font-size: 16px;
+    }
+
+    #privatePaymentSubmit {
+      width: 100%;
+      min-height: 49px;
+      margin-top: 12px;
+      border: 0;
+      border-radius: 9px;
+      background: #f04452;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    #privatePaymentSubmit:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+    }
+
+    #privatePaymentStatus {
+      margin-top: 16px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #d8dae0;
+      overflow-wrap: anywhere;
+    }
+
+    #privatePaymentResult {
+      display: none;
+      margin-top: 18px;
+      padding: 15px;
+      border-radius: 10px;
+      background: #20252b;
+    }
+
+    #privatePaymentResult a {
+      display: block;
+      margin-top: 12px;
+      padding: 13px;
+      border-radius: 8px;
+      background: #168b55;
+      color: #fff;
+      text-align: center;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    #privatePaymentResult button {
+      width: 100%;
+      margin-top: 9px;
+      padding: 12px;
+      border: 1px solid #555b65;
+      border-radius: 8px;
+      background: transparent;
+      color: #fff;
+      cursor: pointer;
+    }
+  `;
+
+  document.head.appendChild(styles);
+
+  const modal = document.createElement("div");
+
+  modal.id = "privateCallPaymentModal";
+
+  modal.innerHTML = `
+    <div class="private-payment-panel">
+      <div class="private-payment-top">
+        <h2>Private Video Call</h2>
+        <button id="privatePaymentClose"
+                type="button"
+                aria-label="Close">&times;</button>
+      </div>
+
+      <div class="private-payment-price">K120</div>
+      <div class="private-payment-description">
+        30-minute private video call
+      </div>
+
+      <form id="privatePaymentForm">
+        <label class="private-payment-field">
+          <span>Mobile money network</span>
+          <select id="privatePaymentNetwork" required>
+            <option value="">Select network</option>
+            <option value="mtn">MTN</option>
+            <option value="airtel">Airtel</option>
+            <option value="zamtel">Zamtel</option>
+          </select>
+        </label>
+
+        <label class="private-payment-field">
+          <span>Mobile money phone number</span>
+          <input
+            id="privatePaymentPhone"
+            type="tel"
+            inputmode="tel"
+            autocomplete="tel"
+            placeholder="097XXXXXXX"
+            required
+          >
+        </label>
+
+        <button id="privatePaymentSubmit" type="submit">
+          Pay K120
+        </button>
+      </form>
+
+      <div id="privatePaymentStatus" role="status" aria-live="polite"></div>
+
+      <div id="privatePaymentResult">
+        <strong>Payment confirmed!</strong>
+        <p>Your video-call link is ready.</p>
+        <a id="privatePaymentCallLink"
+           href="#"
+           target="_blank"
+           rel="noopener noreferrer">
+          Open WhatsApp Video Call
+        </a>
+        <button id="privatePaymentCopy" type="button">
+          Copy call link
+        </button>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(modal);
+
+  $("privatePaymentClose").addEventListener("click", closePrivateCallModal);
+
+  modal.addEventListener("click", event => {
+    if (event.target === modal) {
+      closePrivateCallModal();
+    }
+  });
+
+  $("privatePaymentForm").addEventListener(
+    "submit",
+    startPrivateCallPayment
+  );
+
+  $("privatePaymentCopy").addEventListener("click", async () => {
+    const link = $("privatePaymentCallLink").href;
+
+    try {
+      await navigator.clipboard.writeText(link);
+      $("privatePaymentCopy").textContent = "Link copied!";
+    } catch {
+      $("privatePaymentStatus").textContent =
+        "Copy was unavailable. Please open the WhatsApp link instead.";
+    }
+  });
+}
+
+function openPrivateCallModal() {
+  createPrivateCallModal();
+
+  privateCallAttempt++;
+  privateCallReference = "";
+
+  $("privatePaymentForm").reset();
+  $("privatePaymentForm").hidden = false;
+  $("privatePaymentSubmit").disabled = false;
+  $("privatePaymentSubmit").textContent = "Pay K120";
+  $("privatePaymentStatus").textContent = "";
+  $("privatePaymentResult").style.display = "none";
+  $("privatePaymentCopy").textContent = "Copy call link";
+
+  $("privateCallPaymentModal").classList.add("open");
+
+  $("privatePaymentNetwork").focus();
+}
+
+function closePrivateCallModal() {
+  privateCallAttempt++;
+  $("privateCallPaymentModal").classList.remove("open");
+  $("privatePaymentStatus").textContent = "";
+}
+
+function wait(milliseconds) {
+  return new Promise(resolve => setTimeout(resolve, milliseconds));
+}
+
+async function startPrivateCallPayment(event) {
+  event.preventDefault();
+
+  const button = $("privatePaymentSubmit");
+  const phone = $("privatePaymentPhone").value.trim();
+  const operator = $("privatePaymentNetwork").value;
+
+  if (!phone || !operator) {
+    $("privatePaymentStatus").textContent =
+      "Enter your phone number and select your network.";
+    return;
+  }
+
+  const attempt = ++privateCallAttempt;
+
+  button.disabled = true;
+  button.textContent = "Starting payment...";
+  $("privatePaymentStatus").textContent =
+    "Please wait while we initiate your payment.";
+  $("privatePaymentResult").style.display = "none";
+
+  try {
+    const response = await fetch("/api/private-call/initiate", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
+      body: JSON.stringify({
+        phone,
+        operator
+      })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success || !result.reference) {
+      throw new Error(
+        result.error || "Could not start your payment."
+      );
+    }
+
+    if (attempt !== privateCallAttempt) return;
+
+    privateCallReference = result.reference;
+
+    button.textContent = "Waiting for payment...";
+    $("privatePaymentStatus").textContent =
+      "A mobile money payment prompt should appear on your phone. " +
+      "Approve the K120 payment to continue.";
+
+    // Check payment status every 3 seconds, for up to 2 minutes.
+    for (let i = 0; i < 40; i++) {
+      await wait(3000);
+
+      if (attempt !== privateCallAttempt) return;
+
+      const verifyResponse = await fetch(
+        "/api/private-call/verify?reference=" +
+        encodeURIComponent(privateCallReference),
+        {
+          headers: {
+            "Accept": "application/json"
+          },
+          cache: "no-store"
+        }
+      );
+
+      const verification = await verifyResponse.json();
+
+      if (!verifyResponse.ok) {
+        throw new Error(
+          verification.error || "Payment verification failed."
+        );
+      }
+
+      if (verification.paid === true && verification.callLink) {
+        if (attempt !== privateCallAttempt) return;
+
+        $("privatePaymentForm").hidden = true;
+        $("privatePaymentStatus").textContent =
+          "Your K120 payment has been confirmed.";
+
+        $("privatePaymentCallLink").href = verification.callLink;
+        $("privatePaymentResult").style.display = "block";
+
+        button.textContent = "Payment confirmed";
+        return;
+      }
+
+      if (verification.status === "failed") {
+        throw new Error(
+          "Payment failed. Please try again."
+        );
+      }
+
+      $("privatePaymentStatus").textContent =
+        "Waiting for payment confirmation... Please approve the prompt on your phone.";
+    }
+
+    if (attempt !== privateCallAttempt) return;
+
+    $("privatePaymentStatus").textContent =
+      "We haven't received confirmation yet. If you approved the payment, " +
+      "please wait and try checking again. Do not pay a second time until you check your mobile money balance.";
+
+    button.disabled = false;
+    button.textContent = "Check payment again";
+
+  } catch (error) {
+    if (attempt !== privateCallAttempt) return;
+
+    console.error("Private call payment error:", error);
+
+    $("privatePaymentStatus").textContent =
+      error.message || "Something went wrong. Please try again.";
+
+    button.disabled = false;
+    button.textContent = "Try again";
+  }
+}
+
 /* NORMALISE LIVE API DATA */
 
 function normaliseCam(item) {
@@ -159,9 +556,7 @@ if (!modalCallButton) {
   modalCallButton.type = "button";
   modalCallButton.textContent = "Private Video Call";
 
-  modalCallButton.addEventListener("click", () => {
-    alert("Private video calls will be available soon.");
-  });
+  modalCallButton.addEventListener("click", openPrivateCallModal);
 }
 
 playerDetails.appendChild(modalCallButton);
@@ -387,11 +782,9 @@ document.querySelectorAll("[data-country]").forEach(link => {
   }
 });
 
-/* PRIVATE VIDEO CALL PLACEHOLDER */
+/* PRIVATE VIDEO CALL BUTTON */
 
-$("privateCallButton").addEventListener("click", () => {
-  alert("Private video calls will be available soon.");
-});
+$("privateCallButton").addEventListener("click", openPrivateCallModal);
 
 /* PLAYER CONTROLS */
 
