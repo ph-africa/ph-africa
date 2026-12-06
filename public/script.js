@@ -755,17 +755,14 @@ const menuLinks = {
     "mailto:nkanizm@gmail.com?subject=Bakulu%20Contact&body=My%20phone%20number%20and%20location%20is%3A",
 
   countries: {
-    zambia:
-      "https://panipay.panigale.tech/pay/3f00816a5454747d578c519d44652acff1b1d5429d547f96982667c512d8d799",
-
     malawi:
-      "https://panipay.panigale.tech/pay/f8b0bfcb95ab2a7d12764f8293025e72d2a0de467675d50c95d61b2e71cae61e",
+      "https://t.me/ZedtrendsBot",
 
-    kenya:
-      "https://panipay.panigale.tech/pay/460a966200372afc49334b9fb062feebf391a6096522488229db901849a32cf7",
+    Zambia:
+      "https://t.me/ZedtrendsBot",
 
     "south-africa":
-      "https://panipay.panigale.tech/pay/5ab8bcc712ccc16d64a4812f9de4c5516e55a502f4ea63f35f20e24d7d26c183"
+      "https://t.me/ZedtrendsBot"
   }
 };
 
