@@ -1,12 +1,14 @@
 
 /*
- * Cloudflare Worker for Bakulu videos and live streams.
+ * Bakulu Worker
  *
- * Routes:
+ * Existing routes:
  *   GET /api/livecams
- *   GET /api/videos?page=1&per_page=30
+ *   GET /api/videos
  *
- * Static website files are served through the ASSETS binding.
+ * Private video call payment routes:
+ *   POST /api/private-call/initiate
+ *   GET  /api/private-call/verify?reference=...
  */
 
 const LIVE_FEED_URL =
@@ -15,10 +17,31 @@ const LIVE_FEED_URL =
 const EPORNER_API_URL =
   "https://www.eporner.com/api/v2/video/search/";
 
+const LENCO_COLLECTION_URL =
+  "https://api.lenco.co/access/v2/collections/mobile-money";
+
+const LENCO_STATUS_URL =
+  "https://api.lenco.co/access/v2/collections/status/";
+
+const PRIVATE_CALL_PRICE = 120;
+const PRIVATE_CALL_CURRENCY = "ZMW";
+
+const PRIVATE_CALL_LINK =
+  "https://call.whatsapp.com/video/icfTlpwgodMNNYnNjApYWe";
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    // Handle browser preflight requests.
+    if (request.method === "OPTIONS") {
+      return new Response(null, {
+        status: 204,
+        headers: corsHeaders()
+      });
+    }
+
+    // Existing live camera route.
     if (url.pathname === "/api/livecams") {
       if (request.method !== "GET") {
         return json({ error: "Method not allowed" }, 405);
@@ -31,6 +54,7 @@ export default {
       });
     }
 
+    // Existing video route.
     if (url.pathname === "/api/videos") {
       if (request.method !== "GET") {
         return json({ error: "Method not allowed" }, 405);
@@ -51,22 +75,22 @@ export default {
       apiUrl.searchParams.set("page", String(page));
       apiUrl.searchParams.set("format", "json");
 
-// Allow only supported sorting options
-const allowedOrders = [
-  "latest",
-  "most-popular",
-  "top-rated",
-  "top-weekly",
-  "top-monthly"
-];
+      const allowedOrders = [
+        "latest",
+        "most-popular",
+        "top-rated",
+        "top-weekly",
+        "top-monthly"
+      ];
 
-const requestedOrder = url.searchParams.get("order") || "latest";
+      const requestedOrder =
+        url.searchParams.get("order") || "latest";
 
-const order = allowedOrders.includes(requestedOrder)
-  ? requestedOrder
-  : "latest";
+      const order = allowedOrders.includes(requestedOrder)
+        ? requestedOrder
+        : "latest";
 
-apiUrl.searchParams.set("order", order);
+      apiUrl.searchParams.set("order", order);
 
       return proxyJson(apiUrl.toString(), {
         headers: {
@@ -76,6 +100,25 @@ apiUrl.searchParams.set("order", order);
       });
     }
 
+    // Start a private-call mobile money payment.
+    if (url.pathname === "/api/private-call/initiate") {
+      if (request.method !== "POST") {
+        return json({ error: "Method not allowed" }, 405);
+      }
+
+      return initiatePrivateCallPayment(request, env);
+    }
+
+    // Verify a private-call payment.
+    if (url.pathname === "/api/private-call/verify") {
+      if (request.method !== "GET") {
+        return json({ error: "Method not allowed" }, 405);
+      }
+
+      return verifyPrivateCallPayment(url, env);
+    }
+
+    // Existing static website fallback.
     if (env?.ASSETS?.fetch) {
       return env.ASSETS.fetch(request);
     }
@@ -91,6 +134,197 @@ apiUrl.searchParams.set("order", order);
     );
   }
 };
+
+
+// ---------------------------------------------
+// PRIVATE CALL: INITIATE PAYMENT
+// ---------------------------------------------
+
+async function initiatePrivateCallPayment(request, env) {
+  if (!env.LENCO_SECRET_KEY) {
+    return json({
+      error: "Payment service is not configured."
+    }, 500);
+  }
+
+  let body;
+
+  try {
+    body = await request.json();
+  } catch {
+    return json({ error: "Invalid JSON request." }, 400);
+  }
+
+  const allowedOperators = ["mtn", "airtel", "zamtel"];
+
+  const operator = String(body.operator || "")
+    .trim()
+    .toLowerCase();
+
+  if (!allowedOperators.includes(operator)) {
+    return json({
+      error: "Select MTN, Airtel or Zamtel."
+    }, 400);
+  }
+
+  // Normalize the phone number to digits.
+  let phone = String(body.phone || "").replace(/\D/g, "");
+
+  // Convert local Zambian format to country-code format.
+  if (phone.startsWith("0")) {
+    phone = "260" + phone.slice(1);
+  }
+
+  if (phone.startsWith("260")) {
+    if (phone.length !== 12) {
+      return json({
+        error: "Enter a valid Zambian mobile number."
+      }, 400);
+    }
+  } else {
+    return json({
+      error: "Enter your Zambian number, for example 097XXXXXXX."
+    }, 400);
+  }
+
+  // Generate the reference on the server.
+  const reference = "BAKULU-" + crypto.randomUUID();
+
+  try {
+    const response = await fetch(LENCO_COLLECTION_URL, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${env.LENCO_SECRET_KEY}`,
+        "Content-Type": "application/json",
+        Accept: "application/json"
+      },
+      body: JSON.stringify({
+        amount: String(PRIVATE_CALL_PRICE),
+        reference,
+        phone,
+        operator,
+        country: "zm"
+      })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || result.status === false) {
+      return json({
+        error: "Lenco could not initiate the payment.",
+        details: result.message || result.error || null
+      }, 502);
+    }
+
+    const paymentData = result.data || result;
+
+    return json({
+      success: true,
+      reference,
+      amount: PRIVATE_CALL_PRICE,
+      currency: PRIVATE_CALL_CURRENCY,
+      status: paymentData.status || "pending",
+      message: "Check your phone and approve the K120 payment."
+    });
+
+  } catch (error) {
+    return json({
+      error: "Could not connect to the payment provider.",
+      message: error instanceof Error
+        ? error.message
+        : "Unknown error"
+    }, 502);
+  }
+}
+
+
+// ---------------------------------------------
+// PRIVATE CALL: VERIFY PAYMENT
+// ---------------------------------------------
+
+async function verifyPrivateCallPayment(url, env) {
+  if (!env.LENCO_SECRET_KEY) {
+    return json({
+      error: "Payment service is not configured."
+    }, 500);
+  }
+
+  const reference = url.searchParams.get("reference") || "";
+
+  // Only accept references generated by this Worker.
+  if (!/^BAKULU-[0-9a-f-]{36}$/i.test(reference)) {
+    return json({
+      error: "Invalid payment reference."
+    }, 400);
+  }
+
+  try {
+    const response = await fetch(
+      LENCO_STATUS_URL + encodeURIComponent(reference),
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${env.LENCO_SECRET_KEY}`,
+          Accept: "application/json"
+        }
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || result.status === false) {
+      return json({
+        error: "Could not verify payment.",
+        details: result.message || null
+      }, 502);
+    }
+
+    const payment = result.data || result;
+
+    const paidAmount = Number(payment.amount);
+    const paidCurrency = String(payment.currency || "").toUpperCase();
+    const paymentStatus = String(payment.status || "").toLowerCase();
+
+    // Do not release the link unless the payment is confirmed.
+    if (
+      paymentStatus === "successful" &&
+      paidAmount === PRIVATE_CALL_PRICE &&
+      paidCurrency === PRIVATE_CALL_CURRENCY
+    ) {
+      return json({
+        success: true,
+        paid: true,
+        status: "successful",
+        amount: PRIVATE_CALL_PRICE,
+        currency: PRIVATE_CALL_CURRENCY,
+        callLink: PRIVATE_CALL_LINK,
+        message: "Payment confirmed. Your video-call link is ready."
+      });
+    }
+
+    return json({
+      success: true,
+      paid: false,
+      status: paymentStatus || "pending",
+      message: paymentStatus === "failed"
+        ? "Payment failed. Please try again."
+        : "Payment has not been confirmed yet. Please approve the prompt on your phone."
+    });
+
+  } catch (error) {
+    return json({
+      error: "Could not contact the payment provider.",
+      message: error instanceof Error
+        ? error.message
+        : "Unknown error"
+    }, 502);
+  }
+}
+
+
+// ---------------------------------------------
+// EXISTING HELPERS
+// ---------------------------------------------
 
 function clampInteger(value, fallback, min, max) {
   const number = Number.parseInt(value || "", 10);
@@ -123,7 +357,7 @@ async function proxyJson(url, options = {}) {
     try {
       data = JSON.parse(bodyText);
     } catch {
-      // The provider may have returned HTML instead of JSON.
+      // Provider may have returned HTML instead of JSON.
     }
 
     if (!response.ok) {
@@ -147,6 +381,7 @@ async function proxyJson(url, options = {}) {
     }
 
     return json(data, 200);
+
   } catch (error) {
     return json({
       error: "Could not contact upstream provider",
@@ -157,6 +392,15 @@ async function proxyJson(url, options = {}) {
   }
 }
 
+function corsHeaders() {
+  return {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization",
+    "Access-Control-Max-Age": "86400"
+  };
+}
+
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
@@ -164,6 +408,8 @@ function json(data, status = 200) {
       "Content-Type": "application/json; charset=utf-8",
       "Cache-Control": "no-store",
       "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type, Authorization",
       "X-Content-Type-Options": "nosniff"
     }
   });
