@@ -89,9 +89,9 @@ function createPrivateCallModal() {
 
     .private-payment-panel {
       width: 100%;
-      max-width: 420px;
-      padding: 24px;
-      border-radius: 16px;
+      max-width: 460px;
+      padding: 16px 24px;
+      border-radius: 14px;
       background: #15171c;
       color: #fff;
       border: 1px solid #30333b;
@@ -102,7 +102,7 @@ function createPrivateCallModal() {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 18px;
+      margin-bottom: 10px;
     }
 
     .private-payment-top h2 {
@@ -127,7 +127,7 @@ function createPrivateCallModal() {
     .private-payment-description {
       color: #aeb2bb;
       font-size: 14px;
-      margin-bottom: 22px;
+      margin-bottom: 12px;
     }
 
     .private-payment-field {
@@ -161,8 +161,8 @@ function createPrivateCallModal() {
       margin-top: 12px;
       border: 0;
       border-radius: 9px;
-      background: #f04452;
-      color: #fff;
+      background: var(--accent);
+      color: #111;
       font-size: 15px;
       font-weight: 700;
       cursor: pointer;

@@ -27,7 +27,7 @@ const PRIVATE_CALL_PRICE = 120;
 const PRIVATE_CALL_CURRENCY = "ZMW";
 
 const PRIVATE_CALL_LINK =
-  "https://call.whatsapp.com/video/icfTlpwgodMNNYnNjApYWe";
+  "https://wa.me/260766892848?text=Hello%20I%20just%20paid%20for%20VideoCall";
 
 export default {
   async fetch(request, env) {
@@ -149,7 +149,7 @@ export default {
     }
 
     return new Response(
-      "Bakulu Worker is running. Configure the ASSETS binding to serve the website.",
+      "LiveCams Worker is running. Configure the ASSETS binding to serve the website.",
       {
         status: 200,
         headers: {

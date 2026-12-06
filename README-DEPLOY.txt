@@ -30,3 +30,4 @@ Do not upload secrets into the front-end. This project has no payment integratio
 git add .
 git commit -m "Update Bakulu yellow theme and minimal"
 git push origin main
+npx.cmd wrangler deploy --name ph-africa
