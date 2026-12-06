@@ -33,6 +33,16 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    // Check the visitor IP address
+if (url.pathname === "/checkip") {
+  return json({
+    ip: request.headers.get("CF-Connecting-IP") || "Unavailable",
+    country: request.cf?.country || "Unknown",
+    city: request.cf?.city || "Unknown",
+    colo: request.cf?.colo || "Unknown"
+  });
+}
+
     // Handle browser preflight requests.
     if (request.method === "OPTIONS") {
       return new Response(null, {
