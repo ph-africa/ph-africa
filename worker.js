@@ -32,15 +32,30 @@ const PRIVATE_CALL_LINK =
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/check-ip") {
+  try {
+    const response = await fetch("https://api4.ipify.org", {
+      headers: {
+        "Cache-Control": "no-cache"
+      }
+    });
 
-    // Check the visitor IP address
-if (url.pathname === "/checkip") {
-  return json({
-    ip: request.headers.get("CF-Connecting-IP") || "Unavailable",
-    country: request.cf?.country || "Unknown",
-    city: request.cf?.city || "Unknown",
-    colo: request.cf?.colo || "Unknown"
-  });
+    if (!response.ok) {
+      return json({ error: "Could not retrieve IP address" }, 502);
+    }
+
+    const ip = (await response.text()).trim();
+
+    return json({
+      ip: ip
+    });
+
+  } catch (error) {
+    return json({
+      error: "IP lookup failed",
+      message: error.message
+    }, 502);
+  }
 }
 
     // Handle browser preflight requests.
