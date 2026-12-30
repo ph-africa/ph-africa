@@ -230,7 +230,7 @@ function createPrivateCallModal() {
 
       <div class="private-payment-price">K60</div>
       <div class="private-payment-description">
-        30-minute private video call
+        Watch nude girl on whatsapp video call 
       </div>
 
       <form id="privatePaymentForm">
