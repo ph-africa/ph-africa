@@ -752,7 +752,7 @@ async function loadLiveCams() {
 
 const menuLinks = {
   contact:
-    "mailto:nkanizm@gmail.com?subject=Bakulu%20Contact&body=Hey%20i%20would%20like%20to%20join%",
+    "mailto:nkanizm@gmail.com?subject=Bakulu%20Contact&body=Hey%20i%20would%20like%20to%20join",
 
   countries: {
     malawi:
