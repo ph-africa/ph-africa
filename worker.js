@@ -27,7 +27,7 @@ const PRIVATE_CALL_PRICE = 120;
 const PRIVATE_CALL_CURRENCY = "ZMW";
 
 const PRIVATE_CALL_LINK =
-  "https://wa.me/260766892848?text=Hello%20I%20just%20paid%20for%20VideoCall";
+  "https://wa.me/260968025322?text=Hello%20I%20just%20paid%20for%20VideoCall";
 
 export default {
   async fetch(request, env) {
@@ -249,7 +249,7 @@ async function initiatePrivateCallPayment(request, env) {
       amount: PRIVATE_CALL_PRICE,
       currency: PRIVATE_CALL_CURRENCY,
       status: paymentData.status || "pending",
-      message: "Check your phone and approve the K120 payment."
+      message: "Check your phone and approve the K60 payment."
     });
 
   } catch (error) {

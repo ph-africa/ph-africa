@@ -228,7 +228,7 @@ function createPrivateCallModal() {
                 aria-label="Close">&times;</button>
       </div>
 
-      <div class="private-payment-price">K120</div>
+      <div class="private-payment-price">K60</div>
       <div class="private-payment-description">
         30-minute private video call
       </div>
@@ -257,7 +257,7 @@ function createPrivateCallModal() {
         </label>
 
         <button id="privatePaymentSubmit" type="submit">
-          Pay K120
+          Pay K60
         </button>
       </form>
 
@@ -316,7 +316,7 @@ function openPrivateCallModal() {
   $("privatePaymentForm").reset();
   $("privatePaymentForm").hidden = false;
   $("privatePaymentSubmit").disabled = false;
-  $("privatePaymentSubmit").textContent = "Pay K120";
+  $("privatePaymentSubmit").textContent = "Pay K60";
   $("privatePaymentStatus").textContent = "";
   $("privatePaymentResult").style.display = "none";
   $("privatePaymentCopy").textContent = "Copy call link";
@@ -385,7 +385,7 @@ async function startPrivateCallPayment(event) {
     button.textContent = "Waiting for payment...";
     $("privatePaymentStatus").textContent =
       "A mobile money payment prompt should appear on your phone. " +
-      "Approve the K120 payment to continue.";
+      "Approve the K60 payment to continue.";
 
     // Check payment status every 3 seconds, for up to 2 minutes.
     for (let i = 0; i < 40; i++) {
@@ -417,7 +417,7 @@ async function startPrivateCallPayment(event) {
 
         $("privatePaymentForm").hidden = true;
         $("privatePaymentStatus").textContent =
-          "Your K120 payment has been confirmed.";
+          "Your K60 payment has been confirmed.";
 
         $("privatePaymentCallLink").href = verification.callLink;
         $("privatePaymentResult").style.display = "block";
@@ -752,7 +752,7 @@ async function loadLiveCams() {
 
 const menuLinks = {
   contact:
-    "mailto:nkanizm@gmail.com?subject=Bakulu%20Contact&body=My%20phone%20number%20and%20location%20is%3A",
+    "mailto:nkanizm@gmail.com?subject=Bakulu%20Contact&body=Hey%20i%20would%20like%20to%20join%",
 
   countries: {
     malawi:
