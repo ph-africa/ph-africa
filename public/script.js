@@ -230,7 +230,7 @@ function createPrivateCallModal() {
 
       <div class="private-payment-price">K60</div>
       <div class="private-payment-description">
-        Watch nude girl on whatsapp video call 
+        Watch sexy girl on whatsapp video call 
       </div>
 
       <form id="privatePaymentForm">
@@ -752,7 +752,7 @@ async function loadLiveCams() {
 
 const menuLinks = {
   contact:
-    "mailto:nkanizm@gmail.com?subject=Bakulu%20Contact&body=Hey%20i%20would%20like%20to%20join",
+    "mailto:nkanizm@gmail.com?subject=Bakulu%20Contact&body=Hello%20i%20would%20like%20to%20know%20more",
 
   countries: {
     malawi:
