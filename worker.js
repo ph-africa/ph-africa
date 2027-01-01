@@ -23,7 +23,7 @@ const LENCO_COLLECTION_URL =
 const LENCO_STATUS_URL =
   "https://api.lenco.co/access/v2/collections/status/";
 
-const PRIVATE_CALL_PRICE = 120;
+const PRIVATE_CALL_PRICE = 60;
 const PRIVATE_CALL_CURRENCY = "ZMW";
 
 const PRIVATE_CALL_LINK =
